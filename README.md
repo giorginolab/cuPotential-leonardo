@@ -43,6 +43,17 @@ srun -A $SLURM_ACCOUNT -p boost_usr_prod --qos=boost_qos_dbg --gres=gpu:1 --chdi
 
 See the [Leonardo how-to](cuPotential-leonardo-howto.md) for setup details and results.
 
+## Hardware and source availability
+
+cuPotential 0.3.5 needs an NVIDIA GPU of compute capability 7.5 (Turing) or newer. The shipped `libcupo.so` contains SASS for `sm_75`, `80`, `86`, `89`, `90`, `100`, `103` and `120`, so Pascal cards such as the GTX 1080 (`sm_61`) fail. On such a card, stock OpenMM with CUDA 12 runs, but cuPotential stops at `cupo_dspace_create: no kernel image is available for execution on the device`. The CUDA 13 wheel also fails earlier, with an NVRTC `--gpu-architecture` error. Neither `cuda-compat` nor a CUDA 12 build of the plugin helps.
+
+Rebuilding for older GPUs is not possible. The OpenMM plugin glue (`plugins/openmm/cpp`) is Apache-2.0 and can be rebuilt, but the core library `libcupo.so` and the LTO-IR math objects are proprietary binaries, and their sources are not public. The [cuPotential runtime license](https://github.com/NVIDIA/cuPotential/blob/main/LICENSE-cupo.txt) forbids reverse engineering and derivative works. To ask about older architectures, open an issue upstream.
+
+- [NVIDIA/cuPotential repository](https://github.com/NVIDIA/cuPotential)
+- [Licensing overview](https://github.com/NVIDIA/cuPotential/blob/main/LICENSE)
+- [cuPotential runtime license](https://github.com/NVIDIA/cuPotential/blob/main/LICENSE-cupo.txt)
+- [Issues](https://github.com/NVIDIA/cuPotential/issues)
+
 ## Verified results
 
 Both suites ran on one NVIDIA A100 with CUDA mixed precision. They used explicit TIP3P water, a 0.9 nm real-space cutoff, and Langevin middle integration at 300 K with a 4 fs timestep and 1 ps⁻¹ friction. Bonds to hydrogen were constrained, water was rigid, and solute hydrogen masses were repartitioned to 1.5 amu. The integrator constraint tolerance was 10⁻⁵.
